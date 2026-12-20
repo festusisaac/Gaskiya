@@ -226,6 +226,9 @@ def compute(rows: list[dict]) -> pd.DataFrame:
 
         # What the metrics above leave out must be reported next to them.
         counts = {}
+        if module != "self_consistency":
+            # Included in abstention_rate: replies cut off at max_tokens with no answer.
+            counts["truncated_count"] = sum(r["grader"] == "truncated" for r in group)
         if "ece" in MODULE_METRICS[module]:
             counts["missing_confidence_count"] = sum(r["confidence"] is None for r in group)
         if module == "citations":

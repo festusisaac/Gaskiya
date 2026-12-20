@@ -18,7 +18,7 @@ import yaml
 from dotenv import load_dotenv
 from tqdm import tqdm
 
-from src.clients import ROOT, Client, check_api_key, open_cache
+from src.clients import DEFAULT_MAX_TOKENS, ROOT, Client, check_api_key, open_cache
 from src.datasets import DATA_DIR, MODULES, load_items, read_jsonl
 from src.prompts import VARIANTS, build_prompt
 
@@ -32,6 +32,7 @@ OPTIONAL = {
     "samples": 1,
     "limit": None,
     "judge_model": None,
+    "max_tokens": DEFAULT_MAX_TOKENS,
 }
 
 
@@ -113,6 +114,7 @@ async def run(
                     rpm=config["rpm"],
                     cache=cache,
                     max_concurrency=config["max_concurrency"],
+                    max_tokens=config["max_tokens"],
                 )
 
                 async def collect(row: dict, prompt: str, client: Client = client) -> str | None:

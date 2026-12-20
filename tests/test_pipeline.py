@@ -8,6 +8,8 @@ import evalkit.models
 import pytest
 
 from src.datasets import load_items, make_item, parse_simpleqa, read_jsonl
+from src.grade import grade
+from src.metrics import compute
 from src.run import load_config, run
 
 CONFIG = """
@@ -115,3 +117,32 @@ def test_committed_sample_is_valid():
     items = load_items("closed_book")
     assert len({i["id"] for i in items}) == len(items)
     assert all(i["question"] and all(i["gold"]) and i["module"] == "closed_book" for i in items)
+
+
+def test_truncated_empty_reply_is_recorded_and_graded_not_attempted(env, monkeypatch):
+    async def cut_off(model, messages, max_tokens, **kwargs):
+        env.calls.append(max_tokens)
+        message = SimpleNamespace(content="")
+        return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="length")])
+
+    monkeypatch.setattr(evalkit.models, "acompletion", cut_off)
+    out, failures = env.go()
+    rows = read_jsonl(out)
+    assert failures == 0 and len(rows) == 6 and set(env.calls) == {8192}
+    assert {r["finish_reason"] for r in rows} == {"length"}
+    env.go()
+    assert len(env.calls) == 6  # cached: at temperature 0 it would only happen again
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    asyncio.run(
+        grade(
+            out.parent,
+            "gemini/judge",
+            data_dir=env.tmp / "data",
+            cache_path=env.tmp / "cache" / "c.db",
+        )
+    )
+    rows = read_jsonl(out)
+    assert {(r["label"], r["grader"]) for r in rows} == {("NOT_ATTEMPTED", "truncated")}
+    counts = compute(rows).query("metric == 'truncated_count'")["value"]
+    assert list(counts) == [3, 3]

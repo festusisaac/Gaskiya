@@ -17,7 +17,7 @@ import yaml
 from dotenv import load_dotenv
 from tqdm import tqdm
 
-from src.clients import CACHE_PATH, ROOT, Client, check_api_key, open_cache
+from src.clients import CACHE_PATH, DEFAULT_MAX_TOKENS, ROOT, Client, check_api_key, open_cache
 from src.datasets import DATA_DIR, load_items, read_jsonl, write_jsonl
 from src.graders import (
     CitationChecker,
@@ -40,7 +40,10 @@ async def grade_row(row: dict, item: dict, judge: Judge, checker: CitationChecke
     graded = {"confidence": confidence}
 
     if not answer.strip():
-        return graded | {"label": "NOT_ATTEMPTED", "grader": "empty"}
+        # "Gives no answer" is NOT_ATTEMPTED. A reply cut off at max_tokens is marked as such,
+        # so metrics can report it apart from deliberate refusals.
+        grader = "truncated" if row.get("finish_reason") == "length" else "empty"
+        return graded | {"label": "NOT_ATTEMPTED", "grader": grader}
 
     if row["module"] == "citations":
         citations = [await checker.check(c) for c in parse_citations(answer)]
@@ -107,6 +110,7 @@ async def grade(
                     rpm=config["rpm"],
                     cache=cache,
                     max_concurrency=config["max_concurrency"],
+                    max_tokens=config.get("max_tokens", DEFAULT_MAX_TOKENS),
                 )
             )
             has_citations = any(r["module"] == "citations" for r in rows)
