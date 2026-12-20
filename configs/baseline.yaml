@@ -1,0 +1,16 @@
+# The v0.1 run: 3 models x 2 variants on Modules 1, 3 and 4.
+# Needs Phase 2 (unanswerable data, confidence parsing, graders) and real model names.
+run_name: baseline-v1
+seed: 42
+max_concurrency: 2
+judge_model: ${JUDGE_MODEL}
+models:
+  - provider: openrouter
+    name: <model-a>
+  - provider: groq
+    name: <model-b>
+  - provider: gemini
+    name: <model-c>
+modules: [closed_book, unanswerable, calibration]
+prompt_variants: [baseline, permit_abstain]
+temperature: 0

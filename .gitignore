@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Response cache (large, contains raw model outputs)
+cache/
+
+# Smoke-test output is throwaway; real runs in results/ are committed
+results/smoke*/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

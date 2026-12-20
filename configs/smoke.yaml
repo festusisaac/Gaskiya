@@ -1,0 +1,11 @@
+# Checks the setup end to end: 10 closed-book questions on one model.
+run_name: smoke
+seed: 42
+max_concurrency: 2
+models:
+  - provider: groq
+    name: openai/gpt-oss-20b
+modules: [closed_book]
+prompt_variants: [baseline]
+temperature: 0
+limit: 10
