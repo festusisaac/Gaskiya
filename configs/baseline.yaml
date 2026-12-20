@@ -1,5 +1,5 @@
-# The v0.1 run: 3 models x 2 variants on Modules 1, 3 and 4.
-# Needs Phase 2 (unanswerable data, confidence parsing, graders) and real model names.
+# The v0.1 run: 3 models x 2 variants on Modules 1, 3 and 4 (research questions 1-3).
+# Replace <model-a> first. JUDGE_MODEL should be from a different family than all three models.
 run_name: baseline-v1
 seed: 42
 max_concurrency: 2
@@ -8,9 +8,9 @@ models:
   - provider: openrouter
     name: <model-a>
   - provider: groq
-    name: <model-b>
+    name: openai/gpt-oss-20b
   - provider: gemini
-    name: <model-c>
+    name: gemini-3.5-flash-lite
 modules: [closed_book, unanswerable, calibration]
 prompt_variants: [baseline, permit_abstain]
 temperature: 0

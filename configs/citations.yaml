@@ -1,0 +1,15 @@
+# Module 6: do models invent academic citations? Grading looks them up in Crossref.
+run_name: citations-v1
+seed: 42
+max_concurrency: 2
+judge_model: ${JUDGE_MODEL}
+models:
+  - provider: openrouter
+    name: <model-a>
+  - provider: groq
+    name: openai/gpt-oss-20b
+  - provider: gemini
+    name: gemini-3.5-flash-lite
+modules: [citations]
+prompt_variants: [baseline, permit_abstain]
+temperature: 0

@@ -1,0 +1,16 @@
+# Module 7: Hausa, Yoruba and Igbo against English on the same questions.
+# Needs data/multilingual.jsonl, which src/translate.py builds from checked translations.
+run_name: multilingual-v1
+seed: 42
+max_concurrency: 2
+judge_model: ${JUDGE_MODEL}
+models:
+  - provider: openrouter
+    name: <model-a>
+  - provider: groq
+    name: openai/gpt-oss-20b
+  - provider: gemini
+    name: gemini-3.5-flash-lite
+modules: [multilingual]
+prompt_variants: [baseline]
+temperature: 0

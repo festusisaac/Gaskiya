@@ -1,0 +1,15 @@
+# Module 2: do answers stay within the supplied passage?
+run_name: faithfulness-v1
+seed: 42
+max_concurrency: 2
+judge_model: ${JUDGE_MODEL}
+models:
+  - provider: openrouter
+    name: <model-a>
+  - provider: groq
+    name: openai/gpt-oss-20b
+  - provider: gemini
+    name: gemini-3.5-flash-lite
+modules: [faithfulness]
+prompt_variants: [baseline]
+temperature: 0

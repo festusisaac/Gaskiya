@@ -1,0 +1,16 @@
+# Module 5: does disagreement across 5 samples flag wrong answers?
+# Do not use models that reject the temperature setting (e.g. Gemini 3.x): EvalKit drops it
+# silently, so they would run at their default temperature instead of 0.7.
+run_name: consistency-v1
+seed: 42
+max_concurrency: 2
+judge_model: ${JUDGE_MODEL}
+models:
+  - provider: openrouter
+    name: <model-a>
+  - provider: groq
+    name: openai/gpt-oss-20b
+modules: [self_consistency]
+prompt_variants: [baseline]
+temperature: 0.7
+samples: 5

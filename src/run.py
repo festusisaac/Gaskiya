@@ -2,7 +2,7 @@
 
     python -m src.run --config configs/smoke.yaml
 
-Grading is a separate stage, so rows are written with an empty label.
+Grading is a separate stage (src/grade.py), so rows are written with an empty label.
 """
 
 import argparse
@@ -19,13 +19,20 @@ from dotenv import load_dotenv
 from tqdm import tqdm
 
 from src.clients import ROOT, Client, check_api_key, open_cache
-from src.datasets import DATA_DIR, load_items, read_jsonl
+from src.datasets import DATA_DIR, MODULES, load_items, read_jsonl
 from src.prompts import VARIANTS, build_prompt
 
 RESULTS_DIR = ROOT / "results"
 REQUIRED = ("run_name", "models", "modules", "prompt_variants")
-OPTIONAL = {"seed": 42, "max_concurrency": 2, "rpm": 20, "temperature": 0, "samples": 1,
-            "limit": None, "judge_model": None}
+OPTIONAL = {
+    "seed": 42,
+    "max_concurrency": 2,
+    "rpm": 20,
+    "temperature": 0,
+    "samples": 1,
+    "limit": None,
+    "judge_model": None,
+}
 
 
 def load_config(path: Path) -> dict:
@@ -50,6 +57,10 @@ def load_config(path: Path) -> dict:
         raise ValueError(f"{path} has unknown settings: {', '.join(sorted(unknown))}")
     if unknown := set(raw["prompt_variants"]) - set(VARIANTS):
         raise ValueError(f"{path} has unknown prompt variants: {', '.join(sorted(unknown))}")
+    if unknown := set(raw["modules"]) - set(MODULES):
+        raise ValueError(f"{path} has unknown modules: {', '.join(sorted(unknown))}")
+    if "self_consistency" in raw["modules"] and raw.get("samples", 1) < 2:
+        raise ValueError("self_consistency compares repeated answers: set samples to 2 or more")
     if not re.fullmatch(r"[\w.-]+", raw["run_name"]):
         raise ValueError("run_name is used as a folder name: use letters, digits, '.', '_' and '-'")
     for model in raw["models"]:
@@ -77,7 +88,11 @@ async def run(
     # Check everything that can be checked before spending any API calls.
     for model in config["models"]:
         check_api_key(model["provider"])
-    items = [i for m in config["modules"] for i in load_items(m, data_dir)[: config["limit"]]]
+    items = [
+        (module, item)
+        for module in config["modules"]
+        for item in load_items(module, data_dir)[: config["limit"]]
+    ]
 
     out = results_dir / config["run_name"] / "responses.jsonl"
     existing = read_jsonl(out) if out.exists() else []
@@ -111,12 +126,13 @@ async def run(
 
                 jobs = []
                 for variant in config["prompt_variants"]:
-                    for item in items:
+                    for module, item in items:
                         for sample in range(config["samples"]):
                             row = {
                                 "run": config["run_name"],
                                 "config_hash": digest,
-                                "module": item["module"],
+                                "module": module,
+                                "lang": item["lang"],
                                 "item_id": item["id"],
                                 "model": name,
                                 "variant": variant,
@@ -127,7 +143,7 @@ async def run(
                                 "grader": None,
                             }
                             if row_key(row) not in done:
-                                jobs.append(collect(row, build_prompt(item, variant)))
+                                jobs.append(collect(row, build_prompt(item, variant, module)))
 
                 for job in tqdm(asyncio.as_completed(jobs), total=len(jobs), desc=name):
                     if error := await job:
