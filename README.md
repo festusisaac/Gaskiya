@@ -1,5 +1,7 @@
 # Gaskiya
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25490421.svg)](https://doi.org/10.5281/zenodo.25490421)
+
 Gaskiya (Hausa for “truth”) measures how often large language models state false things with
 confidence, and whether they know when they are wrong. It reports hallucination and abstention side
 by side, so a model cannot score well by refusing everything.
@@ -7,7 +9,8 @@ by side, so a model cannot score well by refusing everything.
 The full design is in
 [docs](docs/Gaskiya%20LLM%20Hallucination%20&%20Reliability%20Evaluation.md).
 
-**Status:** the code for all seven modules is in place. No results have been published yet.
+**Status:** the code for all seven modules is in place and archived as v0.0.1. No results have been
+published yet; they come in v0.1.0.
 
 | Module | Question it answers | Config |
 | --- | --- | --- |
