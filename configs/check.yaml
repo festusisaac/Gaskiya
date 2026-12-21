@@ -1,0 +1,22 @@
+# Checks your models, keys and judge on every module before a full run: 2 items per module,
+# both prompts, so about 20 calls per model plus the judge's. Use the same models as baseline.yaml.
+#   python -m src.run --config configs/check.yaml
+#   python -m src.grade --run results/smoke-check
+#   python -m src.metrics --run results/smoke-check
+# Then read the graded rows in the dashboard's Browser tab.
+run_name: smoke-check
+seed: 42
+max_concurrency: 2
+rpm: 10
+judge_model: ${JUDGE_MODEL}
+limit: 2
+models:
+  - provider: openrouter
+    name: <model-a>
+  - provider: groq
+    name: openai/gpt-oss-20b
+  - provider: gemini
+    name: gemini-3.5-flash-lite
+modules: [closed_book, unanswerable, calibration, citations, faithfulness]
+prompt_variants: [baseline, permit_abstain]
+temperature: 0

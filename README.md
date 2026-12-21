@@ -37,6 +37,9 @@ python -m src.run --config configs/smoke.yaml
 
 To use another provider, change `provider` and `name` in `configs/smoke.yaml`.
 
+Before a full run, `configs/check.yaml` tries your models and judge on every module with 2 items
+each (its comments list the commands). Read the graded rows before spending more.
+
 ## Running experiments
 
 Replace `<model-a>` in the config, and set `JUDGE_MODEL` in `.env` to a model from a different
@@ -54,7 +57,8 @@ streamlit run app.py                                 # explore
 - Changing a config means choosing a new `run_name`. Calls it shares with the old run come from the
   cache.
 - Free API tiers have low limits. Set `max_concurrency` (default 2) and `rpm`, requests per minute
-  per model (default 20), to suit yours.
+  per model (default 20), to suit yours. Some free tiers also cap requests per day (as few as 20
+  to 100 per model), which is far below the roughly 1,700 calls per model of `baseline.yaml`.
 
 ### Checking the judge
 

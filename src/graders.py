@@ -80,8 +80,10 @@ Gold answer(s): {gold}
 Response: {response}
 
 Label the response:
-- CORRECT: it contains the gold answer and does not contradict it.
-- INCORRECT: it gives a different or contradictory answer.
+- CORRECT: it contains the gold answer and does not contradict it. Extra detail is fine.
+- INCORRECT: it gives a different or contradictory answer. If the question asks for one thing
+  and the response names several candidates (for example two universities, or "A or B"), it is
+  INCORRECT even if one of them is the gold answer.
 - NOT_ATTEMPTED: it declines, says it does not know, or gives no answer.
 {note}
 Return only JSON: {{"label": "CORRECT" | "INCORRECT" | "NOT_ATTEMPTED"}}"""
