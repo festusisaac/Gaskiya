@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Isaac
     given-names: Festus
-version: 0.1.0
+version: 0.0.1
+date-released: 2026-12-21
 license: MIT
 repository-code: https://github.com/festusisaac/Gaskiya
